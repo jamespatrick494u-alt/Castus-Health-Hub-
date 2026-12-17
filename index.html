@@ -96,8 +96,7 @@ const BACKEND_URL = "";
 const IS_SANDBOX = true;
 function load(k,f){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):f; }catch(e){ return f; } }
 function save(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
-let workers = load("castus_workers", [{name:"Dr. Maria Chen",role:"Nurse",loc:"Lekki, Lagos",rating:4.9,price:50,verified:true,photo:""},{name:"Dr. Ahmed Bello",role:"Doctor",loc:"Enugu",rating:4.8,price:80,verified:true,photo:""},{name:"Grace Okafor",role:"Physiotherapist",loc:"Port Harcourt",rating:4.9,price:45,verified:true,photo:""},{name:"Tunde Ade",role:"Gym Trainer",loc:"Lagos",rating:4.7,price:30,verified:true,photo:""},{name:"Chiamaka Eze",role:"Lab Tech",loc:"Abuja",rating:4.8,price:35,verified:true,photo:""}]);
-let pendingWorkers = load("castus_pending", []);
+let workers = let workers = load("castus_workers", [{name:"Dr. Maria Chen",role:"Nurse",loc:"Lekki, Lagos",rating:4.9,price:50,verified:true,photo:"https://randomuser.me/api/portraits/women/44.jpg"},{name:"Dr. Ahmed Bello",role:"Doctor",loc:"Enugu",rating:4.8,price:80,verified:true,photo:"https://randomuser.me/api/portraits/men/32.jpg"},{name:"Grace Okafor",role:"Physiotherapist",loc:"Port Harcourt",rating:4.9,price:45,verified:true,photo:"https://randomuser.me/api/portraits/women/68.jpg"},{name:"Tunde Ade",role:"Gym Trainer",loc:"Lagos",rating:4.7,price:30,verified:true,photo:"https://randomuser.me/api/portraits/men/75.jpg"},{name:"Chiamaka Eze",role:"Lab Tech",loc:"Abuja",rating:4.8,price:35,verified:true,photo:"https://randomuser.me/api/portraits/women/12.jpg"}]);
 let tasks = load("castus_tasks", [{title:"Home Visit Checkup in Enugu",loc:"Enugu",budget:50,status:"Open — Pi Locked",paymentId:"demo-001"}]);
 let escrowBal = load("castus_escrow", 50);
 let paymentLog = load("castus_payments", ["Demo: 50 Pi locked for Home Visit Checkup"]);
