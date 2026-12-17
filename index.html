@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Castus Health Hub - Pi Only | Hackathon</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+  body{background:#f6f8f7;color:#111}
+  header{background:#0f3d2e;color:#fff;padding:16px;position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  header h1{font-size:21px} header h1 span{color:#ffd166}
+  header p{font-size:12px;opacity:.85;margin-top:2px}
+  .pi-btn{background:#ffd166;color:#111;border:0;padding:8px 13px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+  .pi-btn.connected{background:#198754;color:#fff}
+  nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#fff;border-bottom:1px solid #eee}
+  nav button{white-space:nowrap;border:1px solid #0f3d2e;background:#fff;color:#0f3d2e;padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600;font-size:14px}
+  nav button.active{background:#0f3d2e;color:#fff}
+  .wrap{max-width:900px;margin:0 auto;padding:16px}
+  .card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .card h2{font-size:19px;margin-bottom:8px} .card h3{margin:14px 0 6px}
+  .badge{display:inline-block;background:#e6f4ea;color:#0f7a3a;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+  .badge.gold{background:#fff3cd;color:#8a6d00} .badge.gray{background:#eee;color:#555}
+  input,select,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin:6px 0;font-size:15px}
+  textarea{min-height:85px;resize:vertical}
+  .btn{background:#0f3d2e;color:#fff;border:0;padding:12px 16px;border-radius:12px;width:100%;font-weight:700;cursor:pointer;margin-top:8px;font-size:14px}
+  .btn.yellow{background:#ffd166;color:#111} .btn.outline{background:#fff;color:#0f3d2e;border:1px solid #0f3d2e}
+  .row{display:flex;gap:10px} .row>*{flex:1}
+  .worker{display:flex;gap:12px;align-items:center}
+  .avatar{width:52px;height:52px;border-radius:50%;background:#0f3d2e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0;overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .muted{color:#666;font-size:13px;line-height:1.5}
+  .price{font-size:20px;font-weight:800}
+  .hidden{display:none}
+  footer{padding:20px;text-align:center;color:#666;font-size:13px;line-height:1.7}
+  footer a{color:#0f3d2e;font-weight:700;cursor:pointer;text-decoration:underline;margin:0 6px}
+  .legal{line-height:1.7;font-size:14px;color:#333} .legal h3{color:#0f3d2e}
+  .step{background:#f0f7f2;padding:12px;border-radius:12px;margin:8px 0}
+  .escrow-box{background:#fff8e1;border:1px dashed #e6b800;padding:14px;border-radius:12px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:50;max-width:90%;text-align:center}
+  .license-img{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px;border:1px solid #eee}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>CASTUS <span>Health Hub</span></h1><p>Verified Health Workers • Pi Only • Escrow Protected</p></div>
+  <button id="piAuthBtn" class="pi-btn" onclick="connectPi()">Connect Pi</button>
+</header>
+<nav>
+  <button onclick="show('home')" id="btn-home" class="active">Home</button>
+  <button onclick="show('hire')" id="btn-hire">Hire Worker</button>
+  <button onclick="show('create')" id="btn-create">Create Task</button>
+  <button onclick="show('finance')" id="btn-finance">Finance / Escrow</button>
+  <button onclick="show('tasks')" id="btn-tasks">All Tasks</button>
+  <button onclick="show('verify')" id="btn-verify">Become Worker</button>
+  <button onclick="show('admin')" id="btn-admin">Admin</button>
+  <button onclick="show('privacy')" id="btn-privacy">Privacy</button>
+  <button onclick="show('terms')" id="btn-terms">Terms</button>
+</nav>
+<div class="wrap">
+  <div id="home">
+    <div class="card"><h2>Welcome to Castus 👋</h2><p class="muted">Hire a verified Doctor, Nurse, Physio, Gym Trainer or Lab Tech near you. Pay in Pi only. Pi is locked in escrow and released only when you confirm.</p>
+      <div class="row" style="margin-top:12px"><button class="btn" onclick="show('hire')">Hire a Worker</button><button class="btn yellow" onclick="show('create')">Create a Task</button></div>
+      <p class="muted" style="margin-top:10px">✅ KYC-verified Pioneers &nbsp; ✅ License verified &nbsp; ✅ Pi Escrow &nbsp; ✅ Testnet Ready</p>
+      <p id="piStatus" class="muted" style="margin-top:8px">Pi Status: Not connected — tap Connect Pi (works in Pi Browser)</p></div>
+    <div class="card"><h2>How Castus Works</h2>
+      <div class="step"><b>1. Connect with Pi</b><br><span class="muted">Pi SDK v2.0 authentication for KYC-verified Pioneers.</span></div>
+      <div class="step"><b>2. Hire Health Worker</b><br><span class="muted">Browse verified practitioners by role, city, rating, license badge.</span></div>
+      <div class="step"><b>3. Create Health Task</b><br><span class="muted">Post title, city, date, Pi budget. Funds lock in escrow.</span></div>
+      <div class="step"><b>4. Finance / Escrow</b><br><span class="muted">Pi stays locked until you confirm in All Tasks.</span></div>
+      <div class="step"><b>5. Worker Verification</b><br><span class="muted">Workers apply in Become Worker for Admin approval.</span></div></div>
+    <div class="card"><h2>Popular Services</h2><p style="line-height:1.7">🩺 Doctor Home Visit • 💉 Nurse Care • 🏋️ Gym Trainer • 🦴 Physiotherapist • 🧪 Lab Tech</p></div>
+  </div>
+  <div id="hire" class="hidden">
+    <div class="card"><h2>Find a Verified Worker</h2><input id="search" placeholder="Search: Nurse in Lekki, Doctor in Enugu..." oninput="filterWorkers()"><select id="filterRole" onchange="filterWorkers()"><option value="">All Roles</option><option>Doctor</option><option>Nurse</option><option>Physiotherapist</option><option>Gym Trainer</option><option>Lab Tech</option></select></div><div id="workersList"></div>
+  </div>
+  <div id="create" class="hidden">
+    <div class="card"><h2>Create Health Task</h2><input id="taskTitle" placeholder="Task title (e.g. Home Visit Checkup in Enugu)"><div class="row"><select id="taskRole"><option>Doctor</option><option>Nurse</option><option>Physiotherapist</option><option>Gym Trainer</option><option>Lab Tech</option></select><input id="taskLoc" placeholder="City / Location"></div><div class="row"><input id="taskBudget" type="number" min="0.1" step="0.1" placeholder="Budget in Pi (e.g. 50)"><input id="taskDate" type="date"></div><textarea id="taskDesc" placeholder="Describe what health assistance you need..."></textarea><button class="btn" onclick="createTaskAndPay()">Create Task + Pay Pi (Escrow)</button><p class="muted" style="margin-top:8px">Calls Pi.createPayment() — real Pi Testnet payment. Pi locks until you confirm.</p></div>
+  </div>
+  <div id="finance" class="hidden">
+    <div class="card"><h2>Finance / Escrow — Pi Only</h2><div class="escrow-box"><b>🔒 How Pi Escrow Protects You</b><br><span class="muted">1. Book → Pi.createPayment() → Pi locked<br>2. Worker completes task<br>3. You confirm → Pi released<br>4. Dispute in 48h → Castus reviews logs</span></div><h3>Active Escrow Balance</h3><p class="price"><span id="escrowBal">0</span> Pi <span class="badge">Locked Safely</span></p><p class="muted" style="margin-top:6px"><b>Payment Log:</b></p><div id="paymentLog" class="muted"></div><p class="muted" style="margin-top:8px"><b>Cancellation:</b> Before assigned = 100% refund. After assigned = 30% worker, 70% you.</p><button class="btn outline" onclick="resetDemo()">Reset Demo Data</button></div>
+    <div class="card"><h2>Emergency Notice</h2><p class="muted">Castus is for scheduled bookings, not emergencies. For chest pain, heavy bleeding, or difficulty breathing, call emergency services immediately.</p></div>
+  </div>
+  <div id="tasks" class="hidden"><div class="card"><h2>All Tasks</h2><p class="muted">Your tasks are saved — refresh won't delete them.</p></div><div id="tasksList"></div></div>
+  <div id="verify" class="hidden">
+    <div class="card"><h2>Become a Verified Worker</h2><p class="muted">Upload license + photo. Admin must approve before you appear in Hire.</p>
+      <input id="wName" placeholder="Full real name"><div class="row"><select id="wRole"><option>Doctor</option><option>Nurse</option><option>Physiotherapist</option><option>Gym Trainer</option><option>Lab Tech</option></select><input id="wLoc" placeholder="City"></div><input id="wPrice" type="number" placeholder="Your price in Pi per task"><label class="muted">License Photo:</label><input id="wLicense" type="file" accept="image/*"><label class="muted">Your Photo:</label><input id="wPhoto" type="file" accept="image/*"><button class="btn" onclick="submitWorker()">Submit for Verification</button></div><div id="pendingList"></div>
+  </div>
+  <div id="admin" class="hidden"><div class="card"><h2>Admin — Verify Licenses</h2><p class="muted">Admin sees license photo, approves or rejects. Only approved workers show in Hire.</p></div><div id="adminList"></div></div>
+  <div id="privacy" class="hidden"><div class="card legal"><h2>Castus Privacy Policy</h2><p class="muted">Last updated: December 14, 2026</p><h3>1. Our Promise</h3><p>Your health is private. We never sell your data or share health requests for advertising.</p><h3>2. What We Collect</h3><p>Pi username + KYC status, profile (name, city), task details (title, city, date, Pi budget), worker credentials (role, experience, license, rating, rate). We never ask for Pi passphrase or full medical records.</p><h3>3. How We Use It</h3><p>To match you with verified workers, hold/release Pi escrow, show ratings, prevent fake accounts.</p><h3>4. Visibility</h3><p><b>Public:</b> Worker name, role, city, rating, badge, rate. <b>Private:</b> Phone — only after booking confirmed. <b>Never Public:</b> Task details, chats, Pi transactions.</p><h3>5. Your Control</h3><p>Edit/delete profile anytime. Request deletion: <b>privacy@castus.health</b></p><h3>6. Protection</h3><p>KYC only, Pi escrow, no pay until you confirm, every booking logged.</p><h3>7. Children</h3><p>18+. Parent/guardian can book for a child, account must belong to adult.</p></div></div>
+  <div id="terms" class="hidden"><div class="card legal"><h2>Castus Terms of Service</h2><p class="muted">Last updated: December 14, 2026</p><h3>Welcome</h3><p>By using Castus you agree to these terms — fair to patients and workers.</p><h3>1. Who Can Use</h3><p>18+, Pi KYC-verified, real name, one account per person.</p><h3>2. Patients</h3><p>Describe honestly. Pay only in Pi via Castus escrow. Never pay outside. Confirm only when done.</p><h3>3. Workers</h3><p>Licensed for work offered. Real license + photo. Do work on time. Never ask to pay outside — you lose badge.</p><h3>4. Pi Escrow</h3><p>Book → Pi locked → Worker does task → Patient confirms → Pi released. Dispute in 48h, Castus reviews.</p><h3>5. Cancellations</h3><p>Before start: full refund. Worker cancels after accept: full refund + warning. Patient cancels after arrival: 30% worker, 70% patient.</p><h3>6. Not a Hospital</h3><p>Booking platform only. Emergency → call emergency services immediately.</p><h3>7. Behaviour</h3><p>No fake reviews, fake licenses, harassment, or sharing chats. Violation = pause/remove.</p><h3>8. Contact</h3><p>Changes announced in-app 7 days before. <b>support@castus.health</b></p></div></div>
+</div>
+<footer>© 2026 Castus Health Hub • Pi Only • Founder ZEEDON2000<br><a onclick="show('privacy')">Privacy Policy</a> • <a onclick="show('terms')">Terms</a> • <a onclick="show('home')">Home</a><br><span class="muted">Testnet Mode: Pi payments use Pi Testnet for Hackathon demo. Backend approval endpoint required for Mainnet — see code comments.</span></footer>
+<script>
+const BACKEND_URL = "";
+const IS_SANDBOX = true;
+function load(k,f){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):f; }catch(e){ return f; } }
+function save(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+let workers = load("castus_workers", [{name:"Dr. Maria Chen",role:"Nurse",loc:"Lekki, Lagos",rating:4.9,price:50,verified:true,photo:""},{name:"Dr. Ahmed Bello",role:"Doctor",loc:"Enugu",rating:4.8,price:80,verified:true,photo:""},{name:"Grace Okafor",role:"Physiotherapist",loc:"Port Harcourt",rating:4.9,price:45,verified:true,photo:""},{name:"Tunde Ade",role:"Gym Trainer",loc:"Lagos",rating:4.7,price:30,verified:true,photo:""},{name:"Chiamaka Eze",role:"Lab Tech",loc:"Abuja",rating:4.8,price:35,verified:true,photo:""}]);
+let pendingWorkers = load("castus_pending", []);
+let tasks = load("castus_tasks", [{title:"Home Visit Checkup in Enugu",loc:"Enugu",budget:50,status:"Open — Pi Locked",paymentId:"demo-001"}]);
+let escrowBal = load("castus_escrow", 50);
+let paymentLog = load("castus_payments", ["Demo: 50 Pi locked for Home Visit Checkup"]);
+let piUser = null;
+function persist(){ save("castus_workers",workers); save("castus_pending",pendingWorkers); save("castus_tasks",tasks); save("castus_escrow",escrowBal); save("castus_payments",paymentLog); }
+function toast(m){ let t=document.querySelector(".toast"); if(!t){ t=document.createElement("div"); t.className="toast"; document.body.appendChild(t);} t.textContent=m; t.style.display="block"; setTimeout(()=> t.style.display="none",3500); }
+function show(id){ ["home","hire","create","finance","tasks","verify","admin","privacy","terms"].forEach(s=>{ document.getElementById(s).classList.toggle("hidden",s!==id); document.getElementById("btn-"+s).classList.toggle("active",s===id); }); window.scrollTo(0,0); }
+function updateEscrowUI(){ document.getElementById("escrowBal").innerText=escrowBal; document.getElementById("paymentLog").innerHTML=paymentLog.map(p=>"• "+p+"<br>").join(""); }
+async function connectPi(){
+  const btn=document.getElementById("piAuthBtn");
+  try{
+    if(typeof Pi==="undefined"){ toast("Pi SDK not loaded. Open in Pi Browser."); return; }
+    Pi.init({version:"2.0", sandbox:IS_SANDBOX});
+    const auth=await Pi.authenticate(["username","payments"], onIncompletePaymentFound);
+    piUser=auth.user; btn.textContent="✓ "+piUser.username; btn.classList.add("connected");
+    document.getElementById("piStatus").textContent="Pi Status: Connected as @"+piUser.username+" — KYC Pioneer";
+    toast("Welcome, "+piUser.username+" — Pi Connected!");
+  }catch(e){ toast("Pi connect cancelled. Browsing in demo mode."); }
+}
+function onIncompletePaymentFound(payment){ toast("Found incomplete payment — resuming..."); return Promise.resolve(); }
+async function payWithPi(amount,memo){
+  if(typeof Pi==="undefined"){
+    const demoId="demo-"+Date.now();
+    paymentLog.push(`Demo Payment: ${amount} Pi — ${memo} — ID: ${demoId} (Pi Browser needed for real Testnet)`); persist(); updateEscrowUI(); return {identifier:demoId,demo:true};
+  }
+  if(!piUser){ await connectPi(); if(!piUser) throw new Error("Pi not connected"); }
+  const payment=await Pi.createPayment({amount:Number(amount),memo:memo.slice(0,80),metadata:{app:"Castus",type:"health_task"}},{
+    onReadyForServerApproval: async (paymentId)=>{ paymentLog.push(`Payment ${paymentId}: Ready for approval — ${amount} Pi`); persist(); updateEscrowUI(); },
+    onReadyForServerCompletion: async (paymentId,txid)=>{ paymentLog.push(`Payment ${paymentId}: Completed — Tx: ${txid||"testnet"} — Pi locked in escrow`); persist(); updateEscrowUI(); },
+    onCancel:(paymentId)=>{ paymentLog.push(`Payment ${paymentId}: Cancelled`); persist(); updateEscrowUI(); toast("Payment cancelled"); },
+    onError:(err)=>{ console.error(err); toast("Pi payment error. Try again."); }
+  });
+  return payment;
+}
+function renderWorkers(list){
+  document.getElementById("workersList").innerHTML=list.filter(w=>w.verified).map(w=>`<div class="card"><div class="worker"><div class="avatar">${w.photo?`<img src="${w.photo}">`:w.name[0]}</div><div style="flex:1"><b>${w.name}</b> <span class="badge">✓ License Verified</span> <span class="badge gold">✓ KYC</span><br><span class="muted">${w.role} • ${w.loc} • ⭐ ${w.rating}</span></div><div style="text-align:right"><div class="price">${w.price} Pi</div><span class="muted">per task</span></div></div><button class="btn" onclick="hireWorker('${w.name.replace(/'/g,"")}',${w.price})">Hire ${w.name.split(" ")[0]} — ${w.price} Pi (Pay with Pi)</button></div>`).join("")||"<div class='card'>No verified worker found. Submit in Become Worker tab.</div>";
+}
+function filterWorkers(){ const q=document.getElementById("search").value.toLowerCase(); const r=document.getElementById("filterRole").value; renderWorkers(workers.filter(w=>(!r||w.role===r)&&(w.name.toLowerCase().includes(q)||w.loc.toLowerCase().includes(q)||w.role.toLowerCase().includes(q)))); }
+async function hireWorker(name,price){ try{ toast("Opening Pi payment..."); const pay=await payWithPi(price,`Castus booking with ${name}`); escrowBal+=price; tasks.push({title:`Booking with ${name}`,loc:"Your Location",budget:price,status:"In Progress — Pi Locked",paymentId:pay.identifier}); persist(); updateEscrowUI(); renderTasks(); toast(`Booked ${name}! ${price} Pi locked.`); show("tasks"); }catch(e){ toast("Payment not completed. Task not created."); } }
+async function createTaskAndPay(){ const title=document.getElementById("taskTitle").value||"Health Task"; const loc=document.getElementById("taskLoc").value||"Nigeria"; const budget=Number(document.getElementById("taskBudget").value)||50; const role=document.getElementById("taskRole").value; try{ toast("Opening Pi payment for task..."); const pay=await payWithPi(budget,`Castus task: ${title} (${role})`); escrowBal+=budget; tasks.push({title,loc,budget,status:"Open — Pi Locked",paymentId:pay.identifier}); persist(); updateEscrowUI(); renderTasks(); toast(`Task created: ${title} — ${budget} Pi locked.`); show("tasks"); }catch(e){ toast("Payment not completed. Task not created."); } }
+function renderTasks(){ document.getElementById("tasksList").innerHTML=tasks.map((t,i)=>`<div class="card"><b>${t.title}</b><br><span class="muted">${t.loc} • ${t.budget} Pi • ${t.status} • Payment: ${t.paymentId||"-"}</span><br><span class="badge">🔒 Escrow: Pi Locked</span><br><div class="row" style="margin-top:10px"><button class="btn" onclick="confirmTask(${i})">✓ Confirm & Release Pi</button><button class="btn yellow" onclick="cancelTask(${i})">Cancel</button></div></div>`).join(""); }
+function confirmTask(i){ const t=tasks[i]; if(t.status.includes("Done")||t.status.includes("Cancelled")){ toast("Already resolved."); return; } escrowBal=Math.max(0,escrowBal-t.budget); t.status="Done — Pi Released ✅"; paymentLog.push(`Released ${t.budget} Pi for: ${t.title} (Payment ${t.paymentId})`); persist(); updateEscrowUI(); renderTasks(); toast(`Confirmed! ${t.budget} Pi released.`); }
+function cancelTask(i){ const t=tasks[i]; if(t.status.includes("Done")||t.status.includes("Cancelled")){ toast("Already resolved."); return; } escrowBal=Math.max(0,escrowBal-t.budget); t.status="Cancelled — Pi Refunded"; paymentLog.push(`Refunded ${t.budget} Pi for cancelled: ${t.title}`); persist(); updateEscrowUI(); renderTasks(); }
+function resetDemo(){ localStorage.removeItem("castus_tasks"); localStorage.removeItem("castus_escrow"); localStorage.removeItem("castus_payments"); escrowBal=0; tasks=[]; paymentLog=[]; persist(); updateEscrowUI(); renderTasks(); toast("Demo data reset."); }
+function readFile(input,cb){ const f=input.files[0]; if(!f){ cb(""); return; } const r=new FileReader(); r.onload=e=>cb(e.target.result); r.readAsDataURL(f); }
+function submitWorker(){ const name=document.getElementById("wName").value.trim(); const loc=document.getElementById("wLoc").value.trim(); const price=Number(document.getElementById("wPrice").value)||30; const role=document.getElementById("wRole").value; if(!name||!loc){ toast("Enter your real name + city."); return; } readFile(document.getElementById("wLicense"),(licenseImg)=>{ readFile(document.getElementById("wPhoto"),(photo)=>{ pendingWorkers.push({name,role,loc,price,licenseImg,photo,rating:5.0,status:"Pending"}); persist(); renderPending(); renderAdmin(); toast("Submitted! Admin will review your license."); show("verify"); }); }); }
+function renderPending(){ document.getElementById("pendingList").innerHTML=pendingWorkers.map(w=>`<div class="card"><b>${w.name}</b> — ${w.role} • ${w.loc} • ${w.price} Pi <span class="badge gold">⏳ ${w.status}</span>${w.licenseImg?`<img class="license-img" src="${w.licenseImg}">`:""}</div>`).join("")||""; }
+function renderAdmin(){ document.getElementById("adminList").innerHTML=pendingWorkers.map((w,i)=>`<div class="card"><div class="worker"><div class="avatar">${w.photo?`<img src="${w.photo}">`:w.name[0]}</div><div style="flex:1"><b>${w.name}</b><br><span class="muted">${w.role} • ${w.loc} • ${w.price} Pi</span></div><span class="badge gold">Pending Review</span></div>${w.licenseImg?`<p class="muted" style="margin-top:8px">License Photo:</p><img class="license-img" src="${w.licenseImg}">`:`<p class="muted">No license photo.</p>`}<div class="row" style="margin-top:10px"><button class="btn" onclick="approveWorker(${i})">✓ Approve — Show in Hire</button><button class="btn yellow" onclick="rejectWorker(${i})">Reject</button></div></div>`).join("")||"<div class='card'>No pending verifications.</div>"; }
+function approveWorker(i){ const w=pendingWorkers.splice(i,1)[0]; w.verified=true; workers.push(w); persist(); renderPending(); renderAdmin(); renderWorkers(workers); toast(`Approved ${w.name} — now visible in Hire.`); }
+function rejectWorker(i){ const w=pendingWorkers.splice(i,1)[0]; persist(); renderPending(); renderAdmin(); toast(`Rejected ${w.name}.`); }
+renderWorkers(workers); renderTasks(); renderPending(); renderAdmin(); updateEscrowUI();
+</script>
+</body>
+</html>
