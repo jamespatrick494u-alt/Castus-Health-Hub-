@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Castus Health Hub</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{font-family:system-ui} .tab-btn.active{background:#0f766e;color:#fff} .hidden{display:none}</style>
+</head>
+<body class="bg-gray-100 pb-24">
+<header class="bg-teal-700 text-white p-4 sticky top-0 z-10">
+<h1 class="text-2xl font-bold">Castus Health Hub</h1>
+<p class="text-sm opacity-90">Find verified workers • Book • Pay in Pi after photo proof</p>
+</header>
+
+<div class="p-4">
+<input id="search" oninput="filterWorkers()" placeholder="Search Nurse, Engineer, Lekki..." class="w-full p-3 rounded-xl border">
+<div class="grid grid-cols-3 gap-2 mt-3">
+<button onclick="quick('Nurse')" class="bg-white p-2 rounded-xl shadow text-sm">👩‍⚕️ Nurse</button>
+<button onclick="quick('Engineer')" class="bg-white p-2 rounded-xl shadow text-sm">👷 Engineer</button>
+<button onclick="quick('Doctor')" class="bg-white p-2 rounded-xl shadow text-sm">🩺 Doctor</button>
+</div>
+</div>
+
+<!-- HOME / WORKERS -->
+<div id="sec-home" class="px-4">
+<h2 class="font-bold text-lg mb-2">Verified Workers</h2>
+<div id="workersList" class="space-y-4"></div>
+<div class="bg-white p-4 rounded-xl shadow mt-4">
+<h3 class="font-bold">How it works</h3>
+<p class="text-sm mt-1">1. Find worker → 2. Book → 3. Worker uploads photo proof → 4. You approve → 5. Pay in Pi</p>
+<button onclick="showTab('bookings')" class="mt-3 bg-teal-700 text-white px-4 py-2 rounded-lg w-full">Track Bookings</button>
+</div>
+</div>
+
+<!-- BOOKINGS -->
+<div id="sec-bookings" class="px-4 hidden">
+<h2 class="font-bold text-lg mb-2">My Bookings</h2>
+<div id="bookingsList"></div>
+<button onclick="resetDemo()" class="mt-3 bg-red-100 text-red-700 px-4 py-2 rounded-lg">Clear All</button>
+</div>
+
+<!-- MESSAGES -->
+<div id="sec-messages" class="px-4 hidden">
+<h2 class="font-bold text-lg mb-2">Messages</h2>
+<div class="bg-white p-4 rounded-xl shadow"><p class="text-sm">Welcome to Castus! Your bookings will appear here. Our support replies within 24 hours.</p></div>
+</div>
+
+<!-- PROFILE -->
+<div id="sec-profile" class="px-4 hidden">
+<h2 class="font-bold text-lg mb-2">Profile</h2>
+<div class="bg-white p-4 rounded-xl shadow"><p class="font-bold">Guest User</p><p class="text-sm">Warri, Delta State</p><p class="text-sm mt-2">Pi Wallet: Not connected (Demo Mode)</p><button onclick="connectPi()" class="mt-3 bg-purple-700 text-white px-4 py-2 rounded-lg">Connect Pi Wallet</button><p id="piStatus" class="text-sm mt-2"></p></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white shadow flex justify-around p-2">
+<button onclick="showTab('home')" id="btn-home" class="tab-btn active px-4 py-2 rounded-lg">Home</button>
+<button onclick="showTab('bookings')" id="btn-bookings" class="tab-btn px-4 py-2 rounded-lg">Bookings</button>
+<button onclick="showTab('messages')" id="btn-messages" class="tab-btn px-4 py-2 rounded-lg">Messages</button>
+<button onclick="showTab('profile')" id="btn-profile" class="tab-btn px-4 py-2 rounded-lg">Profile</button>
+</nav>
+
+<script>
+var workers=[
+{name:"Dr. Maria Chen",role:"Nurse",loc:"Lekki, Lagos",rating:4.9,price:50,verified:true,photo:"https://randomuser.me/api/portraits/women/44.jpg"},
+{name:"Engr. Ahmed Bello",role:"Civil Engineer",loc:"Enugu",rating:4.8,price:80,verified:true,photo:"https://randomuser.me/api/portraits/men/32.jpg"},
+{name:"Grace Okafor",role:"Physiotherapist",loc:"Port Harcourt",rating:4.9,price:45,verified:true,photo:"https://randomuser.me/api/portraits/women/68.jpg"},
+{name:"Engr. Tunde Ade",role:"Electrical Engineer",loc:"Lagos",rating:4.7,price:30,verified:true,photo:"https://randomuser.me/api/portraits/men/75.jpg"},
+{name:"Chiamaka Eze",role:"Lab Tech",loc:"Abuja",rating:4.8,price:35,verified:true,photo:"https://randomuser.me/api/portraits/women/12.jpg"},
+{name:"Dr. James Patrick",role:"Doctor",loc:"Warri, Delta",rating:5.0,price:90,verified:true,photo:"https://randomuser.me/api/portraits/men/52.jpg"}
+];
+var bookings=JSON.parse(localStorage.getItem("castus_bookings")||"[]");
+function showTab(t){
+["home","bookings","messages","profile"].forEach(function(x){
+document.getElementById("sec-"+x).classList.toggle("hidden",x!==t);
+document.getElementById("btn-"+x).classList.toggle("active",x===t);
+});
+if(t==="bookings") renderBookings();
+window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderWorkers(list){
+var el=document.getElementById("workersList");
+el.innerHTML=list.map(function(w,i){
+return '<div class="bg-white p-3 rounded-xl shadow flex gap-3"><img src="'+w.photo+'" class="w-20 h-20 rounded-full object-cover"><div class="flex-1"><p class="font-bold">'+w.name+' '+(w.verified?"✅":"")+'</p><p class="text-sm text-gray-600">'+w.role+' • '+w.loc+'</p><p class="text-sm">⭐ '+w.rating+' • ₦'+w.price+' / visit</p><button onclick="bookWorker('+i+')" class="mt-2 bg-teal-700 text-white px-4 py-2 rounded-lg">Book Now</button> <button onclick="payPi('+w.price+')" class="mt-2 bg-purple-700 text-white px-3 py-2 rounded-lg">Pay in Pi</button></div></div>';
+}).join("");
+}
+function filterWorkers(){
+var q=document.getElementById("search").value.toLowerCase();
+renderWorkers(workers.filter(function(w){return (w.name+w.role+w.loc).toLowerCase().includes(q);}));
+showTab("home");
+}
+function quick(k){document.getElementById("search").value=k;filterWorkers();}
+function bookWorker(i){
+var w=workers[i];
+bookings.push({name:w.name,role:w.role,price:w.price,date:new Date().toLocaleString(),status:"Booked - Waiting for photo proof"});
+localStorage.setItem("castus_bookings",JSON.stringify(bookings));
+alert("You booked "+w.name+" ("+w.role+"). Go to Bookings to track.");
+showTab("bookings");
+}
+function renderBookings(){
+var el=document.getElementById("bookingsList");
+if(!bookings.length){el.innerHTML='<p class="bg-white p-4 rounded-xl">No bookings yet. Book a worker from Home.</p>';return;}
+el.innerHTML=bookings.map(function(b,i){
+return '<div class="bg-white p-4 rounded-xl shadow mb-3"><p class="font-bold">'+b.name+'</p><p class="text-sm">'+b.role+' • ₦'+b.price+'</p><p class="text-sm">'+b.date+'</p><p class="text-sm font-bold">'+b.status+'</p><button onclick="approveBooking('+i+')" class="mt-2 bg-green-600 text-white px-3 py-1 rounded">Approve Photo Proof</button> <button onclick="cancelBooking('+i+')" class="mt-2 bg-red-100 text-red-700 px-3 py-1 rounded">Cancel</button></div>';
+}).join("");
+}
+function approveBooking(i){bookings[i].status="Approved - Ready to Pay in Pi";localStorage.setItem("castus_bookings",JSON.stringify(bookings));renderBookings();alert("Photo proof approved! Now you can Pay in Pi.");}
+function cancelBooking(i){bookings.splice(i,1);localStorage.setItem("castus_bookings",JSON.stringify(bookings));renderBookings();}
+function resetDemo(){bookings=[];localStorage.removeItem("castus_bookings");renderBookings();}
+function payPi(amount){
+if(typeof Pi!=="undefined"){alert("Opening Pi Payment for ₦"+amount+" (Pi)");}else{alert("Demo Payment: ₦"+amount+" in Pi. Connect Pi Wallet in Profile to pay real Pi. Payment logged!");}
+}
+function connectPi(){document.getElementById("piStatus").innerText="Demo: Pi Wallet connected as Guest. Ready for Pi Testnet payment.";alert("Pi Wallet connected (Demo Mode).");}
+renderWorkers(workers);
+renderBookings();
+</script>
+</body>
+</html>
